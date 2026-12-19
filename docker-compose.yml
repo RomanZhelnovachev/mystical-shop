@@ -6,8 +6,8 @@ services:
       - "5432:5432"
     environment:
       POSTGRES_DB: postgres
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -36,6 +36,26 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+
+  auth-service:
+    image: mystical-shop/auth-service:local
+    build:
+      context: .
+      dockerfile: auth-service/Dockerfile
+    ports:
+      - "8081:8080"
+    environment:
+      AUTH_SERVER_PORT: ${AUTH_SERVICE_PORT:?Set AUTH_SERVICE_PORT in the root .env file}
+      AUTH_DB_URL: ${AUTH_DB_URL:?Set AUTH_DB_URL in the root .env file}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in the root .env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      AUTH_JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:?Set JWT_SECRET_BASE64 in the root .env file}
+      AUTH_JWT_ISSUER: ${JWT_ISSUER:?Set JWT_ISSUER in the root .env file}
+      AUTH_ACCESS_TOKEN_TTL: ${JWT_ACCESS_TOKEN_TTL:?Set JWT_ACCESS_TOKEN_TTL in the root .env file}
+      AUTH_REFRESH_TOKEN_TTL: ${JWT_REFRESH_TOKEN_TTL:?Set JWT_REFRESH_TOKEN_TTL in the root .env file}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

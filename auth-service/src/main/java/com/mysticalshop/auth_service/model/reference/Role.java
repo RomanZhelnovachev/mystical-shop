@@ -6,6 +6,6 @@ public enum Role {
     ADMIN;
 
     public String getName() {
-        return null;
+        return name();
     }
 }
