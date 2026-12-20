@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd">
+
+    <changeSet id="create-products" author="RomanZhelnovachev">
+        <createTable tableName="products">
+
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_products"/>
+            </column>
+
+            <column name="version" type="BIGINT" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="article" type="VARCHAR(64)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_products_article"/>
+            </column>
+
+            <column name="name" type="VARCHAR(200)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="description" type="VARCHAR(4000)"/>
+
+            <column name="category" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="price" type="DECIMAL(12, 2)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="status" type="VARCHAR(32)" defaultValue="DRAFT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="in_stock" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+        <createIndex tableName="products" indexName="idx_products_articles">
+
+            <column name="article"/>
+
+        </createIndex>
+
+        <createIndex tableName="products" indexName="idx_products_category_status">
+
+            <column name="category"/>
+
+            <column name="status"/>
+
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="create-product-images" author="RomanZhelnovachev">
+        <createTable tableName="product_images">
+
+            <column name="product_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_product_images_product"
+                             references="products(id)"
+                             deleteCascade="true"/>
+            </column>
+
+            <column name="image_path" type="VARCHAR(2048)">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+        <addPrimaryKey tableName="product_images"
+                       columnNames="product_id, image_path"
+                       constraintName="pk_product_images"/>
+    </changeSet>
+</databaseChangeLog>
